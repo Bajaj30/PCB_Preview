@@ -5,7 +5,8 @@
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <title>PCB Layer Preview</title>
-  <link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;600;700&display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;600;700&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/lucide-static@0.460.0/font/lucide.min.css" />
   <style>
     *,
     *::before,
@@ -16,51 +17,97 @@
     }
 
     :root {
-      --bg: #0d0f14;
-      --surface: #161a22;
-      --border: #2a2f3d;
-      --accent: #00d4ff;
-      --green: #00ff88;
-      --text: #e2e8f0;
-      --muted: #64748b;
-      --dim-color: #ff6b35;
+      /* ── Surface palette ── */
+      --bg: #0c0e13;
+      --surface: #14171f;
+      --surface-elevated: #1a1e28;
+      --border: #262b3a;
+      --border-hover: #3a4157;
+
+      /* ── Accent palette ── */
+      --accent: #00bfff;
+      --accent-dim: rgba(0, 191, 255, 0.10);
+      --accent-glow: rgba(0, 191, 255, 0.25);
+      --green: #22dd88;
+      --green-dim: rgba(34, 221, 136, 0.10);
+      --danger: #f43f5e;
+      --danger-dim: rgba(244, 63, 94, 0.10);
+      --warning: #f59e0b;
+      --dim-color: #ff7b45;
+
+      /* ── Text ── */
+      --text: #e8ecf4;
+      --text-secondary: #b0b8c8;
+      --muted: #6b7a94;
+
+      /* ── Typography ── */
+      --font-sans: 'Inter', -apple-system, BlinkMacSystemFont, sans-serif;
       --font-mono: 'JetBrains Mono', 'Fira Code', monospace;
+
+      /* ── Spacing ── */
+      --space-xs: 4px;
+      --space-sm: 8px;
+      --space-md: 16px;
+      --space-lg: 24px;
+      --space-xl: 32px;
+
+      /* ── Radii ── */
+      --radius-sm: 6px;
+      --radius-md: 10px;
+      --radius-lg: 14px;
     }
 
     body {
       background: var(--bg);
       color: var(--text);
-      font-family: var(--font-mono);
+      font-family: var(--font-sans);
       min-height: 100vh;
-      padding: 24px;
+      padding: var(--space-lg);
+      font-size: 13px;
+      line-height: 1.5;
+      -webkit-font-smoothing: antialiased;
+      -moz-osx-font-smoothing: grayscale;
+    }
+
+    /* Monospace class for technical data */
+    .mono, code, .coord, .coord-val, .position-readout .coord,
+    .dim-label, .grbl-value-input, .step-select, .esp-pos .coord-val {
+      font-family: var(--font-mono);
     }
 
     header {
       display: flex;
       align-items: center;
-      gap: 12px;
-      margin-bottom: 32px;
-      padding-bottom: 16px;
+      gap: 14px;
+      margin-bottom: var(--space-xl);
+      padding-bottom: var(--space-md);
       border-bottom: 1px solid var(--border);
     }
 
     .logo {
-      width: 36px;
-      height: 36px;
-      background: linear-gradient(135deg, var(--accent), #0088ff);
-      border-radius: 8px;
+      width: 42px;
+      height: 42px;
+      background: linear-gradient(135deg, var(--accent), #0070e0);
+      border-radius: var(--radius-md);
       display: flex;
       align-items: center;
       justify-content: center;
-      font-size: 18px;
-      box-shadow: 0 0 20px rgba(0, 212, 255, 0.2);
+      font-size: 20px;
+      box-shadow: 0 0 24px var(--accent-glow);
+      transition: transform 0.25s ease, box-shadow 0.25s ease;
+    }
+
+    .logo:hover {
+      transform: scale(1.08) rotate(-3deg);
+      box-shadow: 0 0 32px var(--accent-glow);
     }
 
     header h1 {
-      font-size: 18px;
+      font-family: var(--font-sans);
+      font-size: 20px;
       font-weight: 700;
-      letter-spacing: 0.05em;
-      color: var(--accent);
+      letter-spacing: -0.01em;
+      color: var(--text);
     }
 
     header .subtitle {
@@ -102,16 +149,20 @@
     .sidebar {
       background: var(--surface);
       border: 1px solid var(--border);
-      border-radius: 12px;
-      padding: 20px;
+      border-radius: var(--radius-lg);
+      padding: var(--space-lg);
     }
 
     .sidebar h2 {
+      font-family: var(--font-sans);
       font-size: 11px;
       text-transform: uppercase;
-      letter-spacing: 0.15em;
+      letter-spacing: 0.12em;
       color: var(--muted);
-      margin-bottom: 16px;
+      margin-bottom: var(--space-md);
+      padding-left: 10px;
+      border-left: 2px solid var(--accent);
+      font-weight: 600;
     }
 
     .layer-item {
@@ -219,30 +270,34 @@
 
     .btn {
       flex: 1;
-      padding: 8px;
+      padding: 8px 12px;
       border: 1px solid var(--border);
       background: transparent;
-      color: var(--muted);
-      border-radius: 6px;
-      font-family: var(--font-mono);
-      font-size: 11px;
+      color: var(--text-secondary);
+      border-radius: var(--radius-sm);
+      font-family: var(--font-sans);
+      font-size: 12px;
       cursor: pointer;
-      transition: all 0.15s;
-      font-weight: 600;
-      letter-spacing: 0.05em;
+      transition: all 0.2s ease;
+      font-weight: 500;
     }
 
     .btn:hover {
       border-color: var(--accent);
       color: var(--accent);
-      background: rgba(0, 212, 255, 0.05);
+      background: var(--accent-dim);
+      transform: translateY(-1px);
+    }
+
+    .btn:active {
+      transform: translateY(0);
     }
 
     /* ── Preview Panel ── */
     .preview-panel {
       background: var(--surface);
       border: 1px solid var(--border);
-      border-radius: 12px;
+      border-radius: var(--radius-lg);
       overflow: hidden;
     }
 
@@ -254,6 +309,7 @@
       border-bottom: 1px solid var(--border);
       font-size: 12px;
       color: var(--muted);
+      background: var(--surface-elevated);
     }
 
     .preview-toolbar .label {
@@ -268,24 +324,25 @@
     }
 
     .zoom-btn {
-      width: 28px;
-      height: 28px;
+      width: 30px;
+      height: 30px;
       border: 1px solid var(--border);
-      background: transparent;
+      background: var(--surface);
       color: var(--text);
-      border-radius: 6px;
+      border-radius: var(--radius-sm);
       cursor: pointer;
       font-family: var(--font-mono);
       font-size: 14px;
       display: flex;
       align-items: center;
       justify-content: center;
-      transition: all 0.15s;
+      transition: all 0.2s ease;
     }
 
     .zoom-btn:hover {
       border-color: var(--accent);
       color: var(--accent);
+      background: var(--accent-dim);
     }
 
     .preview-viewport {
@@ -293,9 +350,10 @@
       width: 100%;
       min-height: 350px;
       aspect-ratio: 16/8;
-      background: radial-gradient(circle at 50% 50%, #1a2035 0%, #0d0f14 100%);
+      background: radial-gradient(ellipse at 50% 50%, #151a2a 0%, var(--bg) 100%);
       overflow: hidden;
       cursor: grab;
+      box-shadow: inset 0 2px 12px rgba(0, 0, 0, 0.4);
     }
 
     .preview-viewport.panning {
@@ -307,8 +365,8 @@
       position: absolute;
       inset: 0;
       background-image:
-        linear-gradient(rgba(0, 212, 255, 0.03) 1px, transparent 1px),
-        linear-gradient(90deg, rgba(0, 212, 255, 0.03) 1px, transparent 1px);
+        linear-gradient(rgba(0, 191, 255, 0.025) 1px, transparent 1px),
+        linear-gradient(90deg, rgba(0, 191, 255, 0.025) 1px, transparent 1px);
       background-size: 40px 40px;
       pointer-events: none;
       z-index: 0;
@@ -531,27 +589,29 @@
     /* ── Upload Zone ── */
     .upload-zone {
       border: 2px dashed var(--border);
-      border-radius: 8px;
-      padding: 16px;
+      border-radius: var(--radius-md);
+      padding: 20px 16px;
       text-align: center;
       cursor: pointer;
-      transition: all 0.2s;
-      margin-bottom: 16px;
+      transition: all 0.25s ease;
+      margin-bottom: var(--space-md);
+      background: rgba(0, 0, 0, 0.15);
     }
 
     .upload-zone:hover,
     .upload-zone.dragover {
       border-color: var(--accent);
-      background: rgba(0, 212, 255, 0.05);
+      background: var(--accent-dim);
+      box-shadow: 0 0 20px rgba(0, 191, 255, 0.08);
     }
 
     .upload-zone .upload-icon {
-      font-size: 24px;
-      margin-bottom: 6px;
+      font-size: 28px;
+      margin-bottom: 8px;
     }
 
     .upload-zone .upload-text {
-      font-size: 11px;
+      font-size: 12px;
       color: var(--muted);
       line-height: 1.6;
     }
@@ -583,10 +643,25 @@
 
     .progress-fill {
       height: 100%;
-      background: var(--accent);
+      background: linear-gradient(90deg, var(--accent), #0070e0);
       border-radius: 2px;
       width: 0%;
       transition: width 0.3s;
+      position: relative;
+      overflow: hidden;
+    }
+
+    .progress-fill::after {
+      content: '';
+      position: absolute;
+      inset: 0;
+      background: linear-gradient(90deg, transparent, rgba(255,255,255,0.15), transparent);
+      animation: shimmer 1.5s infinite;
+    }
+
+    @keyframes shimmer {
+      0% { transform: translateX(-100%); }
+      100% { transform: translateX(100%); }
     }
 
     .upload-status {
@@ -600,18 +675,18 @@
     }
 
     .upload-status.error {
-      color: #ff4444;
+      color: var(--danger);
     }
 
     .btn-danger {
-      border-color: #ff4444;
-      color: #ff4444;
+      border-color: var(--danger);
+      color: var(--danger);
     }
 
     .btn-danger:hover {
-      border-color: #ff4444;
-      color: #ff4444;
-      background: rgba(255, 68, 68, 0.1);
+      border-color: var(--danger);
+      color: var(--danger);
+      background: var(--danger-dim);
     }
 
     /* ── G-code Section ── */
@@ -631,57 +706,73 @@
     }
 
     .copper-status .not-found {
-      color: #ff4444;
+      color: var(--danger);
     }
 
     .btn-generate {
       width: 100%;
-      padding: 10px;
-      border: 1px solid var(--accent);
-      color: var(--accent);
-      background: rgba(0, 212, 255, 0.06);
-      border-radius: 6px;
-      font-family: 'JetBrains Mono', monospace;
-      font-size: 11px;
-      letter-spacing: 0.05em;
+      padding: 11px;
+      border: none;
+      color: #fff;
+      background: linear-gradient(135deg, var(--accent), #0070e0);
+      border-radius: var(--radius-sm);
+      font-family: var(--font-sans);
+      font-size: 12px;
+      font-weight: 600;
       cursor: pointer;
-      transition: all 0.2s;
+      transition: all 0.2s ease;
+      box-shadow: 0 2px 8px rgba(0, 191, 255, 0.2);
     }
 
     .btn-generate:hover {
-      background: rgba(0, 212, 255, 0.15);
+      box-shadow: 0 4px 20px rgba(0, 191, 255, 0.35);
+      transform: translateY(-1px);
+    }
+
+    .btn-generate:active {
+      transform: translateY(0);
+      box-shadow: 0 2px 8px rgba(0, 191, 255, 0.2);
     }
 
     .btn-generate:disabled {
       opacity: 0.4;
       cursor: not-allowed;
+      transform: none;
+      box-shadow: none;
     }
 
     .btn-generate.converting {
-      border-color: var(--muted);
+      background: var(--border);
       color: var(--muted);
+      box-shadow: none;
     }
 
     .btn-download {
       width: 100%;
-      padding: 10px;
-      border: 1px solid var(--green);
-      color: var(--green);
-      background: rgba(50, 205, 50, 0.06);
-      border-radius: 6px;
-      font-family: 'JetBrains Mono', monospace;
-      font-size: 11px;
-      letter-spacing: 0.05em;
+      padding: 11px;
+      border: none;
+      color: #fff;
+      background: linear-gradient(135deg, var(--green), #18b870);
+      border-radius: var(--radius-sm);
+      font-family: var(--font-sans);
+      font-size: 12px;
+      font-weight: 600;
       cursor: pointer;
-      transition: all 0.2s;
+      transition: all 0.2s ease;
       margin-top: 8px;
       display: none;
       text-decoration: none;
       text-align: center;
+      box-shadow: 0 2px 8px rgba(34, 221, 136, 0.2);
     }
 
     .btn-download:hover {
-      background: rgba(50, 205, 50, 0.15);
+      box-shadow: 0 4px 20px rgba(34, 221, 136, 0.35);
+      transform: translateY(-1px);
+    }
+
+    .btn-download:active {
+      transform: translateY(0);
     }
 
     .btn-download.visible {
@@ -691,13 +782,13 @@
     .gcode-stats {
       display: none;
       margin-top: 10px;
-      font-size: 10px;
-      color: var(--muted);
+      font-size: 11px;
+      color: var(--text-secondary);
       line-height: 2.0;
       border: 1px solid var(--border);
-      border-radius: 6px;
-      padding: 10px 12px;
-      background: rgba(0, 0, 0, 0.15);
+      border-radius: var(--radius-sm);
+      padding: 12px 14px;
+      background: rgba(0, 0, 0, 0.2);
     }
 
     .gcode-stats.visible {
@@ -796,7 +887,7 @@
       align-items: center;
       background: var(--surface);
       border: 1px solid var(--border);
-      border-radius: 8px;
+      border-radius: var(--radius-md);
       padding: 14px 18px;
       margin-top: 12px;
     }
@@ -842,8 +933,8 @@
     /* D-pad */
     .dpad-controls {
       display: grid;
-      grid-template-columns: repeat(3, 32px);
-      grid-template-rows: repeat(3, 32px);
+      grid-template-columns: repeat(3, 34px);
+      grid-template-rows: repeat(3, 34px);
       gap: 3px;
       justify-self: center;
     }
@@ -852,29 +943,33 @@
       display: flex;
       align-items: center;
       justify-content: center;
-      background: rgba(255, 255, 255, 0.04);
+      background: linear-gradient(180deg, rgba(255,255,255,0.06) 0%, rgba(255,255,255,0.02) 100%);
       border: 1px solid var(--border);
-      border-radius: 6px;
+      border-radius: var(--radius-sm);
       color: var(--text);
       font-size: 14px;
       cursor: pointer;
-      transition: all 0.1s;
+      transition: all 0.12s ease;
       user-select: none;
       -webkit-tap-highlight-color: transparent;
     }
 
     .dpad-btn:hover {
-      background: rgba(255, 255, 255, 0.08);
+      background: linear-gradient(180deg, rgba(255,255,255,0.10) 0%, rgba(255,255,255,0.04) 100%);
+      border-color: var(--border-hover);
     }
 
     .dpad-btn:active {
-      transform: scale(0.9);
-      background: rgba(0, 212, 255, 0.15);
+      transform: scale(0.92);
+      background: var(--accent-dim);
+      border-color: var(--accent);
+      box-shadow: inset 0 1px 3px rgba(0,0,0,0.3);
     }
 
     .dpad-btn.center {
       font-size: 9px;
       color: var(--muted);
+      border-color: rgba(0, 191, 255, 0.2);
     }
 
     .step-select {
@@ -883,11 +978,18 @@
       color: var(--text);
       font-family: var(--font-mono);
       font-size: 10px;
-      padding: 3px 6px;
-      border-radius: 4px;
+      padding: 4px 8px;
+      border-radius: var(--radius-sm);
       width: 100%;
       grid-column: 1 / -1;
       text-align: center;
+      transition: border-color 0.2s;
+      outline: none;
+    }
+
+    .step-select:focus {
+      border-color: var(--accent);
+      box-shadow: 0 0 0 2px var(--accent-dim);
     }
 
     /* Run controls */
@@ -901,19 +1003,20 @@
       display: flex;
       align-items: center;
       justify-content: center;
-      width: 36px;
-      height: 36px;
+      width: 38px;
+      height: 38px;
       border: 1px solid var(--border);
-      border-radius: 6px;
-      background: rgba(255, 255, 255, 0.04);
+      border-radius: var(--radius-sm);
+      background: linear-gradient(180deg, rgba(255,255,255,0.06) 0%, rgba(255,255,255,0.02) 100%);
       color: var(--text);
       font-size: 16px;
       cursor: pointer;
-      transition: all 0.15s;
+      transition: all 0.2s ease;
     }
 
     .run-btn:hover {
-      background: rgba(255, 255, 255, 0.08);
+      background: linear-gradient(180deg, rgba(255,255,255,0.10) 0%, rgba(255,255,255,0.04) 100%);
+      border-color: var(--border-hover);
     }
 
     .run-btn.play {
@@ -922,21 +1025,21 @@
     }
 
     .run-btn.play:hover {
-      background: rgba(0, 255, 136, 0.12);
+      background: var(--green-dim);
     }
 
     .run-btn.pause {
-      border-color: #ffaa00;
-      color: #ffaa00;
+      border-color: var(--warning);
+      color: var(--warning);
     }
 
     .run-btn.stop {
-      border-color: #ff4444;
-      color: #ff4444;
+      border-color: var(--danger);
+      color: var(--danger);
     }
 
     .run-btn.stop:hover {
-      background: rgba(255, 68, 68, 0.12);
+      background: var(--danger-dim);
     }
 
     .run-btn:disabled {
@@ -1006,26 +1109,28 @@
     }
 
     .btn-connect {
-      background: rgba(0, 212, 255, 0.1);
-      border: 1px solid var(--accent);
-      color: var(--accent);
-      font-family: var(--font-mono);
-      font-size: 10px;
-      padding: 6px 12px;
-      border-radius: 6px;
+      background: linear-gradient(135deg, var(--accent), #0070e0);
+      border: none;
+      color: #fff;
+      font-family: var(--font-sans);
+      font-size: 11px;
+      font-weight: 600;
+      padding: 7px 14px;
+      border-radius: var(--radius-sm);
       cursor: pointer;
-      transition: all 0.15s;
+      transition: all 0.2s ease;
       white-space: nowrap;
+      box-shadow: 0 2px 8px rgba(0, 191, 255, 0.2);
     }
 
     .btn-connect:hover {
-      background: rgba(0, 212, 255, 0.2);
+      box-shadow: 0 4px 16px rgba(0, 191, 255, 0.35);
+      transform: translateY(-1px);
     }
 
     .btn-connect.connected {
-      background: rgba(0, 255, 136, 0.1);
-      border-color: var(--green);
-      color: var(--green);
+      background: linear-gradient(135deg, var(--green), #18b870);
+      box-shadow: 0 2px 8px rgba(34, 221, 136, 0.2);
     }
 
     .esp-status {
@@ -1052,39 +1157,43 @@
     /* ESP32 D-pad (compact version for sidebar) */
     .esp-dpad {
       display: grid;
-      grid-template-columns: repeat(3, 36px);
-      grid-template-rows: repeat(3, 36px);
+      grid-template-columns: repeat(3, 38px);
+      grid-template-rows: repeat(3, 38px);
       gap: 3px;
       justify-content: center;
-      margin: 8px 0;
+      margin: 10px 0;
     }
 
     .esp-dpad-btn {
       display: flex;
       align-items: center;
       justify-content: center;
-      background: rgba(255, 255, 255, 0.04);
+      background: linear-gradient(180deg, rgba(255,255,255,0.06) 0%, rgba(255,255,255,0.02) 100%);
       border: 1px solid var(--border);
-      border-radius: 6px;
+      border-radius: var(--radius-sm);
       color: var(--text);
       font-size: 14px;
       cursor: pointer;
-      transition: all 0.1s;
+      transition: all 0.12s ease;
       user-select: none;
     }
 
     .esp-dpad-btn:hover {
-      background: rgba(255, 255, 255, 0.08);
+      background: linear-gradient(180deg, rgba(255,255,255,0.10) 0%, rgba(255,255,255,0.04) 100%);
+      border-color: var(--border-hover);
     }
 
     .esp-dpad-btn:active {
-      transform: scale(0.9);
-      background: rgba(0, 212, 255, 0.15);
+      transform: scale(0.92);
+      background: var(--accent-dim);
+      border-color: var(--accent);
+      box-shadow: inset 0 1px 3px rgba(0,0,0,0.3);
     }
 
     .esp-dpad-btn.home-btn {
       font-size: 12px;
       color: var(--muted);
+      border-color: rgba(0, 191, 255, 0.2);
     }
 
     .esp-dpad-btn:disabled {
@@ -1114,19 +1223,21 @@
 
     .btn-fire {
       background: transparent;
-      color: #ff3366;
-      border: 1px solid #ff3366;
-      padding: 4px 10px;
-      font-family: var(--font-mono);
-      font-size: 10px;
-      border-radius: 4px;
+      color: var(--danger);
+      border: 1px solid var(--danger);
+      padding: 5px 12px;
+      font-family: var(--font-sans);
+      font-size: 11px;
+      font-weight: 600;
+      border-radius: var(--radius-sm);
       cursor: pointer;
-      transition: 0.15s;
+      transition: 0.2s ease;
     }
 
     .btn-fire.active {
-      background: #ff3366;
+      background: var(--danger);
       color: #fff;
+      box-shadow: 0 0 12px rgba(244, 63, 94, 0.4);
     }
 
     .btn-fire:disabled {
@@ -1154,9 +1265,19 @@
 
     .stream-bar-fill {
       height: 100%;
-      background: var(--green);
+      background: linear-gradient(90deg, var(--green), #18b870);
       width: 0%;
       transition: width 0.15s linear;
+      position: relative;
+      overflow: hidden;
+    }
+
+    .stream-bar-fill::after {
+      content: '';
+      position: absolute;
+      inset: 0;
+      background: linear-gradient(90deg, transparent, rgba(255,255,255,0.2), transparent);
+      animation: shimmer 1.5s infinite;
     }
 
     .stream-status {
@@ -1167,48 +1288,62 @@
 
     .btn-stream {
       width: 100%;
-      padding: 8px;
-      background: rgba(0, 255, 136, 0.08);
-      border: 1px solid var(--green);
-      color: var(--green);
-      font-family: var(--font-mono);
-      font-size: 11px;
-      border-radius: 6px;
+      padding: 10px;
+      background: linear-gradient(135deg, var(--green), #18b870);
+      border: none;
+      color: #fff;
+      font-family: var(--font-sans);
+      font-size: 12px;
+      font-weight: 600;
+      border-radius: var(--radius-sm);
       cursor: pointer;
-      transition: all 0.15s;
+      transition: all 0.2s ease;
       margin-top: 6px;
+      box-shadow: 0 2px 8px rgba(34, 221, 136, 0.2);
     }
 
     .btn-stream:hover {
-      background: rgba(0, 255, 136, 0.15);
+      box-shadow: 0 4px 16px rgba(34, 221, 136, 0.35);
+      transform: translateY(-1px);
     }
 
     .btn-stream:disabled {
       opacity: 0.3;
       cursor: not-allowed;
+      transform: none;
+      box-shadow: none;
     }
 
     .btn-estop {
       width: 100%;
-      padding: 8px;
-      background: rgba(255, 68, 68, 0.08);
-      border: 1px solid #ff4444;
-      color: #ff4444;
-      font-family: var(--font-mono);
-      font-size: 11px;
-      border-radius: 6px;
+      padding: 10px;
+      background: var(--danger);
+      border: none;
+      color: #fff;
+      font-family: var(--font-sans);
+      font-size: 12px;
+      font-weight: 600;
+      border-radius: var(--radius-sm);
       cursor: pointer;
-      transition: all 0.15s;
+      transition: all 0.2s ease;
       margin-top: 4px;
       display: none;
+      box-shadow: 0 2px 8px rgba(244, 63, 94, 0.25);
     }
 
     .btn-estop:hover {
-      background: rgba(255, 68, 68, 0.2);
+      box-shadow: 0 4px 20px rgba(244, 63, 94, 0.4);
+      transform: translateY(-1px);
     }
 
     .btn-estop.visible {
       display: block;
+      animation: estop-pulse 1.5s ease-in-out infinite;
+    }
+
+    @keyframes estop-pulse {
+      0%, 100% { box-shadow: 0 2px 8px rgba(244, 63, 94, 0.25); }
+      50% { box-shadow: 0 2px 20px rgba(244, 63, 94, 0.5); }
     }
 
     .esp-pos {
@@ -1226,41 +1361,46 @@
     /* ── GRBL Parameters Modal ── */
     .btn-grbl-params {
       margin-left: auto;
-      padding: 8px 18px;
-      border: 1px solid var(--accent);
-      background: rgba(0, 212, 255, 0.08);
-      color: var(--accent);
-      border-radius: 8px;
-      font-family: var(--font-mono);
+      padding: 9px 20px;
+      border: none;
+      background: linear-gradient(135deg, var(--accent), #0070e0);
+      color: #fff;
+      border-radius: var(--radius-sm);
+      font-family: var(--font-sans);
       font-size: 12px;
       font-weight: 600;
       cursor: pointer;
-      transition: all 0.2s;
-      letter-spacing: 0.04em;
+      transition: all 0.2s ease;
       display: flex;
       align-items: center;
       gap: 8px;
       white-space: nowrap;
+      box-shadow: 0 2px 10px rgba(0, 191, 255, 0.2);
     }
 
     .btn-grbl-params:hover {
-      background: rgba(0, 212, 255, 0.18);
-      box-shadow: 0 0 16px rgba(0, 212, 255, 0.15);
+      box-shadow: 0 4px 20px rgba(0, 191, 255, 0.35);
       transform: translateY(-1px);
+    }
+
+    .btn-grbl-params:active {
+      transform: translateY(0);
+      box-shadow: 0 2px 10px rgba(0, 191, 255, 0.2);
     }
 
     .modal-overlay {
       position: fixed;
       inset: 0;
-      background: rgba(0, 0, 0, 0.7);
-      backdrop-filter: blur(6px);
+      background: rgba(0, 0, 0, 0.75);
+      backdrop-filter: blur(12px);
+      -webkit-backdrop-filter: blur(12px);
       display: flex;
       align-items: center;
       justify-content: center;
       z-index: 9999;
       opacity: 0;
       visibility: hidden;
-      transition: opacity 0.25s, visibility 0.25s;
+      transition: opacity 0.3s ease, visibility 0.3s ease;
     }
 
     .modal-overlay.active {
@@ -1269,16 +1409,17 @@
     }
 
     .modal-dialog {
-      background: var(--surface);
+      background: var(--surface-elevated);
       border: 1px solid var(--border);
-      border-radius: 14px;
+      border-top: 2px solid var(--accent);
+      border-radius: var(--radius-lg);
       padding: 28px 32px;
-      max-width: 380px;
+      max-width: 400px;
       width: 90%;
       text-align: center;
-      box-shadow: 0 20px 60px rgba(0, 0, 0, 0.5);
-      transform: scale(0.9) translateY(10px);
-      transition: transform 0.25s ease;
+      box-shadow: 0 24px 80px rgba(0, 0, 0, 0.6);
+      transform: scale(0.92) translateY(16px);
+      transition: transform 0.35s cubic-bezier(0.34, 1.56, 0.64, 1);
     }
 
     .modal-overlay.active .modal-dialog {
@@ -1345,15 +1486,16 @@
 
     /* ── GRBL Table Modal ── */
     .grbl-modal-dialog {
-      background: var(--surface);
+      background: var(--surface-elevated);
       border: 1px solid var(--border);
-      border-radius: 14px;
+      border-top: 2px solid var(--accent);
+      border-radius: var(--radius-lg);
       padding: 24px;
-      max-width: 820px;
+      max-width: 840px;
       width: 95%;
-      box-shadow: 0 20px 60px rgba(0, 0, 0, 0.5);
-      transform: scale(0.9) translateY(10px);
-      transition: transform 0.25s ease;
+      box-shadow: 0 24px 80px rgba(0, 0, 0, 0.6);
+      transform: scale(0.92) translateY(16px);
+      transition: transform 0.35s cubic-bezier(0.34, 1.56, 0.64, 1);
       display: flex;
       flex-direction: column;
       max-height: 85vh;
@@ -1597,9 +1739,10 @@
       display: flex;
       flex-direction: column;
       align-items: center;
-      background: rgba(0, 0, 0, 0.2);
-      padding: 12px;
-      border-radius: 8px;
+      background: rgba(0, 0, 0, 0.25);
+      padding: 14px;
+      border-radius: var(--radius-md);
+      border: 1px solid var(--border);
     }
 
     @media (max-width: 1100px) {
@@ -1711,12 +1854,12 @@
           <label style="font-size:10px;color:var(--muted);letter-spacing:0.1em;text-transform:uppercase;">Mode</label>
           <select class="step-select" id="gcode-mode" style="width:100%;margin-top:4px;"
             onchange="toggleRasterOptions()">
-            <option value="trace">🔧 Vector Trace — trace copper paths</option>
-            <option value="raster">▓ Raster Etch — etch around copper</option>
+            <option value="raster" selected>▓ Raster Etch (Negative) — Burns background, leaves copper</option>
+            <option value="trace">🔧 Vector Trace (Positive) — Burns copper traces directly</option>
           </select>
         </div>
 
-        <div id="raster-options" style="display:none;margin-bottom:10px;">
+        <div id="raster-options" style="display:block;margin-bottom:10px;">
           <label style="font-size:10px;color:var(--muted);letter-spacing:0.1em;text-transform:uppercase;">Line
             Spacing</label>
           <select class="step-select" id="gcode-line-spacing" style="width:100%;margin-top:4px;">
@@ -2001,6 +2144,10 @@
               <button class="esp-dpad-btn" disabled onclick="machineJog('y', 0)" title="Y-">▼</button>
               <div></div>
             </div>
+            
+            <button class="step-select" id="btn-unlock" disabled onclick="machineUnlock()" style="width:100%;margin-top:10px;background:var(--bg-secondary);color:#ffaa00;font-weight:bold;border:1px solid var(--border);">⚠️ Unlock ($X) ⚠️</button>
+
+            <div style="font-size:10px;color:var(--muted);margin-bottom:4px;margin-top:16px;letter-spacing:0.1em;">STEP SIZE (mm)</div>
             
             <select class="step-select" id="esp-step" style="margin-top:8px; width:120px;">
               <option value="16">1 step (0.0125mm)</option>
@@ -2970,6 +3117,7 @@
 
     function enableMachineControls() {
       document.querySelectorAll('.esp-dpad-btn').forEach(b => b.disabled = false);
+      document.getElementById('btn-unlock').disabled = false;
       document.getElementById('esp-laser-pwr').disabled = false;
       document.getElementById('btn-fire').disabled = false;
       document.getElementById('btn-stream').disabled = false;
@@ -2978,6 +3126,7 @@
 
     function disableMachineControls() {
       document.querySelectorAll('.esp-dpad-btn').forEach(b => b.disabled = true);
+      document.getElementById('btn-unlock').disabled = true;
       document.getElementById('esp-laser-pwr').disabled = true;
       document.getElementById('btn-fire').disabled = true;
       document.getElementById('btn-stream').disabled = true;
@@ -3090,6 +3239,21 @@
       }
     }
 
+    async function machineUnlock() {
+      if (!usbConnected) return;
+      try {
+        const res = await fetch('/api/serial/send', {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({ command: "$X" })
+        });
+        const data = await res.json();
+        console.log('Unlock response:', data.response);
+      } catch (e) {
+        console.error('Unlock failed:', e);
+      }
+    }
+
     async function machineHome() {
       if (connMode === 'usb') {
         await fetch('/api/serial/send', {
@@ -3133,6 +3297,11 @@
     async function machineStreamGCode() {
       if (connMode === 'usb') {
         if (!usbConnected || isStreaming) return;
+        
+        if (!confirm("⚠️ Check Laser Position ⚠️\n\nIs the laser positioned at the BOTTOM-LEFT corner of your physical copper board?\n\nThe engraving will use the current position as the origin (0,0) and move right/up from here. If you are too close to the limit switch, the machine will crash!")) {
+          return;
+        }
+        
         isStreaming = true;
 
         // Reset preview state for a fresh run
@@ -3170,6 +3339,8 @@
         const coordRe = /X([-\d.]+)/i;
         const coordReY = /Y([-\d.]+)/i;
         let laserOn = false;  // track M3/M5 state for trail color
+        let lastGcodeX = 0;
+        let lastGcodeY = 0;
 
         _streamEventSource.onmessage = (event) => {
           let data;
@@ -3197,9 +3368,11 @@
             if (mX || mY) {
               const isDrawMove = /^G1\b/i.test(line) && laserOn;
               const isRapid   = /^G0\b/i.test(line);
-              const gx = mX ? parseFloat(mX[1]) : headX;  // keep current if axis not in line
-              const gy = mY ? parseFloat(mY[1]) : headY;
-              const bed = gcodeToBed(gx, gy);
+              
+              if (mX) lastGcodeX = parseFloat(mX[1]);
+              if (mY) lastGcodeY = parseFloat(mY[1]);
+              
+              const bed = gcodeToBed(lastGcodeX, lastGcodeY);
               moveHead(bed.x, bed.y, isDrawMove);
             }
 
@@ -3235,6 +3408,7 @@
       setMode('jog');
       document.getElementById('btn-stream').disabled = false;
       document.getElementById('btn-estop').classList.remove('visible');
+      document.getElementById('btn-unlock').disabled = false;
       document.getElementById('stream-status').textContent = aborted
         ? '⏹ Stream aborted'
         : '✅ Stream complete';
@@ -3414,10 +3588,29 @@
       document.getElementById('stream-bar-fill').style.width = '0%';
 
       // Stream line by line
+      const coordRe = /X([-\d.]+)/i;
+      const coordReY = /Y([-\d.]+)/i;
+      let laserOn = false;
+      let lastGcodeX = 0;
+      let lastGcodeY = 0;
+
       for (let i = 0; i < lines.length; i++) {
         if (streamAbort) break;
 
         const line = lines[i];
+        
+        // Track pointer visually
+        if (/^M3\b/i.test(line)) laserOn = true;
+        if (/^M5\b/i.test(line)) laserOn = false;
+        const mX = coordRe.exec(line);
+        const mY = coordReY.exec(line);
+        if (mX || mY) {
+          const isDrawMove = /^G1\b/i.test(line) && laserOn;
+          if (mX) lastGcodeX = parseFloat(mX[1]);
+          if (mY) lastGcodeY = parseFloat(mY[1]);
+          const bed = gcodeToBed(lastGcodeX, lastGcodeY);
+          moveHead(bed.x, bed.y, isDrawMove);
+        }
         let sent = false;
         let retries = 0;
         const MAX_RETRIES = 200;  // ~10 seconds max wait per line
